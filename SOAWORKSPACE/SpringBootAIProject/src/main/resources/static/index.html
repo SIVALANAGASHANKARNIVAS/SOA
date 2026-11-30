@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Spring AI Chat Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2563eb;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 130px;
+            padding: 15px;
+            font-size: 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+            resize: vertical;
+            font-family: Arial, sans-serif;
+        }
+
+        textarea:focus {
+            border-color: #2563eb;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .response-box {
+            margin-top: 30px;
+            padding: 25px;
+            background: #eff6ff;
+            border-left: 5px solid #2563eb;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .response-box h3 {
+            color: #1e40af;
+            margin-top: 0;
+        }
+
+        #response {
+            color: #1e293b;
+            font-size: 16px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            color: #dc2626 !important;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Spring AI Chat Assistant</h1>
+
+        <p class="subtitle">
+            Powered by Spring Boot, Spring AI and Google Gemini
+        </p>
+
+        <label for="message">Enter Your Question</label>
+
+        <textarea
+            id="message"
+            placeholder="Example: Explain Spring Boot in simple terms..."></textarea>
+
+        <button id="sendButton" onclick="sendMessage()">
+            Ask Gemini
+        </button>
+
+        <div class="response-box" id="responseBox">
+
+            <h3>AI Generated Response</h3>
+
+            <div id="response"></div>
+
+        </div>
+
+        <div class="footer">
+            Web Sadhana Samyoga | Spring AI Demo
+        </div>
+
+    </div>
+
+
+    <script>
+
+        async function sendMessage() {
+
+            const message =
+                document.getElementById("message").value.trim();
+
+            const button =
+                document.getElementById("sendButton");
+
+            const responseBox =
+                document.getElementById("responseBox");
+
+            const response =
+                document.getElementById("response");
+
+            // Validate input
+
+            if (!message) {
+
+                alert("Please enter your question!");
+
+                return;
+            }
+
+            // Update UI
+
+            button.disabled = true;
+
+            button.innerText = "Generating AI Response...";
+
+            responseBox.style.display = "block";
+
+            response.classList.remove("error");
+
+            response.innerText =
+                "Please wait... Gemini is generating your response.";
+
+            try {
+
+                // Call Spring Boot REST API
+
+                const result = await fetch("/api/chat", {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type": "application/json"
+
+                    },
+
+                    body: JSON.stringify({
+
+                        message: message
+
+                    })
+
+                });
+
+
+                // Read API response
+
+                const rawData = await result.text();
+
+                console.log("API Response:", rawData);
+
+
+                if (!result.ok) {
+
+                    throw new Error(rawData || "API request failed");
+
+                }
+
+
+                // Parse JSON if applicable
+
+                let data;
+
+                try {
+
+                    data = JSON.parse(rawData);
+
+                } catch {
+
+                    data = rawData;
+
+                }
+
+
+                // Extract AI response
+
+                let answer;
+
+                if (typeof data === "string") {
+
+                    answer = data;
+
+                } else if (data !== null && typeof data === "object") {
+
+                    answer =
+                        data.response ??
+                        data.answer ??
+                        data.content ??
+                        data.message ??
+                        data.output ??
+                        data.text;
+
+                    // Handle nested response objects
+
+                    if (answer && typeof answer === "object") {
+
+                        answer =
+                            answer.text ??
+                            answer.content ??
+                            JSON.stringify(answer);
+
+                    }
+
+                }
+
+
+                // Display response
+
+                if (answer === undefined || answer === null || answer === "") {
+
+                    throw new Error(
+                        "AI response field not found. Check the API response in Console."
+                    );
+
+                }
+
+                response.innerText = answer;
+
+
+            } catch (error) {
+
+                console.error("Error:", error);
+
+                response.classList.add("error");
+
+                response.innerText =
+                    "Something went wrong: " + error.message;
+
+
+            } finally {
+
+                button.disabled = false;
+
+                button.innerText = "Ask Gemini";
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

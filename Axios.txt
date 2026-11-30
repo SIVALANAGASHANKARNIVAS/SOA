@@ -1,0 +1,63 @@
+There are two types of API Libraries:
+
+fetch: 
+- in build library
+- we need to use separate method to convert the response into JSON / string
+
+response.json()
+
+const response = fetch("api url")
+
+
+
+
+
+axios:
+
+- third party library npm install axios
+
+const response  = axios.get("api url")
+
+const response = axios.post("api url",formdata)
+
+json/string/other format
+
+response.data
+
+
+Promise => JS object which represents completion of an event 
+
+success
+fail
+
+3 states:
+
+1. Pending => waiting
+2. resolve => try/then
+3. reject => catch
+
+
+async & await
+
+async - it is going to return the promise
+
+await - Waiting for the response.
+
+
+
+const [formdata,setFormData]  =  useState({
+               email:" "
+	       pwd:" "
+}) 
+
+
+
+<input type="test"  id="email" onChange="handleChange"/>
+
+e
+e.target
+e.target.value
+
+... spread operator -> making an object / array iterable
+merge arrays / objects
+copying from one object/array to another object/array

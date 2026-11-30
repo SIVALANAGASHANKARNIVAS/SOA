@@ -1,0 +1,51 @@
+sudo yum update -y
+
+sudo yum install docker -y
+
+docker --version
+
+sudo systemctl start docker
+
+sudo systemctl enable docker
+
+sudo systemctl status docker
+
+sudo usermod -aG docker ec2-user
+
+======>  refresh the browser  <=======
+
+
+sudo yum install git -y
+
+git --version
+ 
+
+sudo yum install curl -y
+ 
+sudo mkdir -p /usr/local/lib/docker/cli-plugins
+ 
+sudo curl -SL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$(uname -m)" -o /usr/local/lib/docker/cli-plugins/docker-compose
+ 
+sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+ 
+docker compose version
+
+git clone <Repo-Link>
+
+ls
+
+cd soa-deployment-2400030016
+
+docker compose up -d --build
+
+
+sudo mkdir -p /usr/local/lib/docker/cli-plugins
+
+sudo curl -fSL https://github.com/docker/buildx/releases/download/v0.17.1/buildx-v0.17.1.linux-amd64 -o /usr/local/lib/docker/cli-plugins/docker-buildx
+ 
+sudo chmod +x /usr/local/lib/docker/cli-plugins/docker-buildx
+
+docker buildx version
+ 
+docker compose up -d --build
+
